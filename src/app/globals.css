@@ -134,8 +134,127 @@ a {
   z-index: 20;
 }
 
+.chapter-rail {
+  align-self: start;
+}
+
+.chapter-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.chapter-page {
+  position: relative;
+}
+
+.chapter-page::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.5rem;
+  bottom: 1.5rem;
+  width: 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(143, 79, 66, 0.75), rgba(143, 79, 66, 0));
+}
+
+.chapter-entry-title {
+  font-family: var(--font-display), serif;
+  font-size: clamp(1.5rem, 2vw, 2rem);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.chapter-subheading {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.chapter-field {
+  border-radius: 1.15rem;
+  border: 1px solid rgba(143, 79, 66, 0.14);
+  background: rgba(255, 255, 255, 0.72);
+  padding: 1rem 1rem 1.05rem;
+}
+
+.chapter-field-label {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.chapter-field-value {
+  margin-top: 0.65rem;
+  font-size: 0.96rem;
+  line-height: 1.8;
+  color: var(--ink);
+}
+
+.chapter-paragraph {
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+.chapter-list {
+  display: grid;
+  gap: 0.7rem;
+  padding-left: 1.2rem;
+  color: var(--ink);
+}
+
+.chapter-list li {
+  line-height: 1.8;
+}
+
+.chapter-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  color: var(--accent);
+}
+
+.chapter-jump-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-radius: 1rem;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.68);
+  padding: 0.85rem 0.95rem;
+  transition:
+    border-color 180ms ease,
+    transform 180ms ease,
+    background-color 180ms ease;
+}
+
+.chapter-jump-link:hover {
+  border-color: rgba(143, 79, 66, 0.28);
+  background: rgba(255, 255, 255, 0.88);
+  transform: translateY(-1px);
+}
+
+@media (min-width: 1024px) {
+  .chapter-rail {
+    position: sticky;
+    top: 1rem;
+  }
+}
+
 @media (max-width: 640px) {
   .layout-shell {
     width: min(100% - 1rem, 100%);
+  }
+
+  .chapter-page::before {
+    display: none;
   }
 }

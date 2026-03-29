@@ -19,6 +19,27 @@ export default function HomePage() {
   const entries = getEntries();
   const pages = getPages();
   const meta = getSiteMeta();
+  const sectionSummaries = sections.map((section) => {
+    const sectionPages = pages.filter(
+      (page) =>
+        page.pageNumber >= section.startPage && page.pageNumber <= section.endPage,
+    );
+    const sectionEntries = entries.filter(
+      (entry) =>
+        entry.sectionSlug === section.slug ||
+        entry.pageNumbers.some(
+          (pageNumber) =>
+            pageNumber >= section.startPage && pageNumber <= section.endPage,
+        ),
+    );
+
+    return {
+      ...section,
+      pageCount: sectionPages.length,
+      entryCount: sectionEntries.length,
+      reviewCount: sectionPages.filter((page) => page.requiresReview).length,
+    };
+  });
 
   const featuredSections = sections.filter((section) =>
     featuredSectionTitles.has(section.title),
@@ -47,9 +68,9 @@ export default function HomePage() {
                 <span className="block text-[var(--accent)]">2026</span>
               </h1>
               <p className="max-w-2xl text-lg leading-8 text-[var(--ink-soft)] sm:text-xl">
-                Consulta pediátrica navegável, pesquisável e responsiva, sempre
-                com a página-fonte do PDF à vista para conferência rápida à
-                beira-leito.
+                O manual público convertido em capítulos navegáveis. Em vez de
+                tratar o PDF como anexo, a leitura principal acontece em páginas
+                web com o texto extraído e a fonte original sempre ao alcance.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -66,10 +87,10 @@ export default function HomePage() {
             </div>
             <div className="flex flex-wrap gap-4 text-sm">
               <Link
-                href="/fonte"
+                href="#capitulos"
                 className="rounded-full bg-[var(--ink)] px-5 py-3 text-[var(--paper)] transition-transform duration-300 hover:-translate-y-0.5"
               >
-                Abrir PDF-fonte
+                Abrir capítulos
               </Link>
               <a
                 href="#busca"
@@ -95,8 +116,52 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="busca" className="layout-shell sticky-search pb-10">
-        <SearchExplorer sections={sections} />
+      <section id="capitulos" className="layout-shell pb-10">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="mono text-xs uppercase tracking-[0.28em] text-[var(--accent)]">
+              Leitura principal
+            </p>
+            <h2 className="editorial-title mt-2 text-4xl text-[var(--ink)]">
+              Índice em formato de capítulo
+            </h2>
+          </div>
+          <span className="text-sm text-[var(--ink-soft)]">
+            Atualizado em {meta.updatedLabel}
+          </span>
+        </div>
+        <div className="mt-6 grid gap-4 lg:grid-cols-2">
+          {sectionSummaries.map((section) => (
+            <Link
+              key={section.slug}
+              href={`/secao/${section.slug}`}
+              className="paper-panel group px-5 py-5 transition-transform duration-300 hover:-translate-y-1"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="mono text-xs uppercase tracking-[0.2em] text-[var(--ink-soft)]">
+                    Seção {section.order}
+                  </p>
+                  <h3 className="mt-2 text-2xl text-[var(--ink)] group-hover:text-[var(--accent)]">
+                    {section.title}
+                  </h3>
+                </div>
+                <span className="badge">
+                  p. {section.startPage}–{section.endPage}
+                </span>
+              </div>
+              <div className="mt-5 flex flex-wrap gap-2">
+                <span className="badge">{section.pageCount} páginas</span>
+                <span className="badge">{section.entryCount} entradas</span>
+                {section.reviewCount > 0 ? (
+                  <span className="badge">
+                    {section.reviewCount} imagem-first
+                  </span>
+                ) : null}
+              </div>
+            </Link>
+          ))}
+        </div>
       </section>
 
       <section className="layout-shell grid gap-8 pb-8 lg:grid-cols-[1.1fr_0.9fr]">
@@ -142,39 +207,21 @@ export default function HomePage() {
         <PersonalLibrary />
       </section>
 
-      <section className="layout-shell pb-12">
-        <div className="flex items-end justify-between gap-4">
+      <section id="busca" className="layout-shell pb-12">
+        <div className="mb-6 flex items-end justify-between gap-4">
           <div>
             <p className="mono text-xs uppercase tracking-[0.28em] text-[var(--accent)]">
-              Índice
+              Busca textual
             </p>
             <h2 className="editorial-title mt-2 text-4xl text-[var(--ink)]">
-              As 35 seções do documento
+              Pesquise sem perder o capítulo
             </h2>
           </div>
           <span className="text-sm text-[var(--ink-soft)]">
-            Atualizado em {meta.updatedLabel}
+            Resultados sempre citados
           </span>
         </div>
-        <div className="mt-6 grid gap-4 lg:grid-cols-2">
-          {sections.map((section) => (
-            <Link
-              key={section.slug}
-              href={`/secao/${section.slug}`}
-              className="detail-card flex items-center justify-between gap-4 px-5 py-4 transition-colors duration-300 hover:border-[rgba(143,79,66,0.34)] hover:bg-white"
-            >
-              <div>
-                <p className="mono text-xs uppercase tracking-[0.2em] text-[var(--ink-soft)]">
-                  Seção {section.order}
-                </p>
-                <h3 className="mt-1 text-xl text-[var(--ink)]">
-                  {section.title}
-                </h3>
-              </div>
-              <span className="badge">p. {section.startPage}</span>
-            </Link>
-          ))}
-        </div>
+        <SearchExplorer sections={sections} />
       </section>
     </main>
   );
